@@ -1,0 +1,30 @@
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a href="/seeker/dashboard" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+      <span class="icon">🏠</span> Dashboard
+    </a>
+    <a href="/seeker/jobs" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'jobs' ? 'active' : '' %>">
+      <span class="icon">🔍</span> Browse Jobs
+    </a>
+    <a href="/seeker/applications" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'applications' ? 'active' : '' %>">
+      <span class="icon">📋</span> My Applications
+    </a>
+    <a href="/seeker/saved" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'saved' ? 'active' : '' %>">
+      <span class="icon">🔖</span> Saved Jobs
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Account</div>
+    <a href="/seeker/profile" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'profile' ? 'active' : '' %>">
+      <span class="icon">👤</span> My Profile
+    </a>
+    <a href="/seeker/notifications" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'notifications' ? 'active' : '' %>">
+      <span class="icon">🔔</span> Notifications
+      <% if (typeof unreadCount !== 'undefined' && unreadCount > 0) { %><span class="badge"><%= unreadCount %></span><% } %>
+    </a>
+    <a href="/auth/logout" class="sidebar-link">
+      <span class="icon">🚪</span> Sign Out
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,147 @@
+<%- include('../partials/header') %>
+<% const activePage = 'profile'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/seeker-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+
+    <div class="page-header">
+      <h1>My Profile</h1>
+      <p>Keep your profile updated to improve your chances of getting hired</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Profile Information</h2></div>
+        <div class="card-body">
+          <form method="POST" action="/seeker/profile" enctype="multipart/form-data">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="<%= userInfo.name %>" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Professional Title</label>
+                <input type="text" name="title" class="form-control" placeholder="e.g. Full Stack Developer" value="<%= profile.title || '' %>">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" value="<%= userInfo.email %>" disabled style="opacity:0.6;cursor:not-allowed;">
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" placeholder="City, State or Country" value="<%= profile.location || '' %>">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" name="phone" class="form-control" placeholder="+1 (555) 000-0000" value="<%= profile.phone || '' %>">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Bio / Summary</label>
+              <textarea name="bio" class="form-control" rows="4" placeholder="Tell employers about yourself, your experience, and what you're looking for..."><%= profile.bio || '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Skills <span style="color:var(--text3);font-weight:400;text-transform:none;">(comma separated)</span></label>
+              <input type="text" name="skills" class="form-control" placeholder="React, Node.js, Python, SQL..." value="<%= profile.skills || '' %>">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Work Experience</label>
+              <textarea name="experience" class="form-control" rows="4" placeholder="Describe your work history and key achievements..."><%= profile.experience || '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Education</label>
+              <textarea name="education" class="form-control" rows="3" placeholder="Degrees, certifications, courses..."><%= profile.education || '' %></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group mb-0">
+                <label class="form-label">Portfolio URL</label>
+                <input type="url" name="portfolio" class="form-control" placeholder="https://yourportfolio.com" value="<%= profile.portfolio || '' %>">
+              </div>
+              <div class="form-group mb-0">
+                <label class="form-label">Availability</label>
+                <select name="availability" class="form-control">
+                  <option value="immediate" <%= profile.availability === 'immediate' ? 'selected' : '' %>>Immediately</option>
+                  <option value="2-weeks" <%= profile.availability === '2-weeks' ? 'selected' : '' %>>2 Weeks Notice</option>
+                  <option value="1-month" <%= profile.availability === '1-month' ? 'selected' : '' %>>1 Month</option>
+                  <option value="negotiable" <%= profile.availability === 'negotiable' ? 'selected' : '' %>>Negotiable</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+  <label class="form-label">Upload CV (PDF)</label>
+
+  <input 
+    type="file" 
+    name="cv" 
+    class="form-control"
+    accept=".pdf"
+  >
+
+  <% if (profile.cv) { %>
+    <div style="margin-top:10px;">
+      <a href="/uploads/<%= profile.cv %>" target="_blank">
+        📄 View Current CV
+      </a>
+    </div>
+  <% } %>
+
+</div>
+
+            <div style="margin-top:24px;">
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Avatar card -->
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:white;margin:0 auto 12px;">
+              <%= user.name.charAt(0).toUpperCase() %>
+            </div>
+            <div style="font-weight:700;font-size:16px;"><%= userInfo.name %></div>
+            <div style="font-size:13px;color:var(--text2);margin-top:2px;"><%= profile.title || 'Job Seeker' %></div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px;"><%= userInfo.email %></div>
+          </div>
+        </div>
+
+        <!-- Tips card -->
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Profile Tips 💡</h2></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <% const tips = [
+              { done: !!profile.title, text: 'Add your professional title' },
+              { done: !!profile.bio, text: 'Write a compelling bio' },
+              { done: !!profile.skills, text: 'List your key skills' },
+              { done: !!profile.experience, text: 'Add work experience' },
+              { done: !!profile.education, text: 'Include your education' },
+              { done: !!profile.location, text: 'Add your location' }
+            ]; %>
+            <% tips.forEach(tip => { %>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+              <span style="color:<%= tip.done ? 'var(--success)' : 'var(--text3)' %>;font-size:16px;"><%= tip.done ? '✅' : '○' %></span>
+              <span style="color:<%= tip.done ? 'var(--text2)' : 'var(--text3)' %>;text-decoration:<%= tip.done ? 'line-through' : 'none' %>"><%= tip.text %></span>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

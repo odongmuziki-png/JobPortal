@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<% const activePage = 'applications'; %>
+<div class="page-wrapper">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header"><h1>All Applications</h1><p>Platform-wide application activity</p></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Job</th><th>Company</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            <% applications.forEach(app => { %>
+            <tr>
+              <td style="font-weight:600;font-size:14px;"><%= app.seeker_name %></td>
+              <td style="font-size:13px;color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= app.job_title %></td>
+              <td style="font-size:13px;color:var(--text3);"><%= app.company_name %></td>
+              <td>
+                <% const sc={pending:'badge-warning',accepted:'badge-success',rejected:'badge-danger',interview:'badge-info'}; %>
+                <span class="badge <%= sc[app.status]||'badge-gray' %>"><%= app.status %></span>
+              </td>
+              <td style="font-size:12px;color:var(--text3);"><%= new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,114 @@
+<%- include('partials/header') %>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div style="max-width:680px">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);padding:6px 14px;border-radius:99px;font-size:13px;color:var(--primary-light);margin-bottom:24px;">
+        ✨ <%= stats.jobs %>+ Active Jobs Available
+      </div>
+      <h1 class="hero-title">Find Your <span>Dream Job</span><br>Start Today</h1>
+      <p class="hero-sub">Connect with top employers and discover opportunities that match your skills and ambitions.</p>
+
+      <form action="/seeker/jobs" method="GET" style="display:flex;gap:0;max-width:600px;">
+        <div class="search-bar" style="flex:1;max-width:100%;">
+          <input type="text" name="search" placeholder="Job title, keyword or company..." value="">
+          <button type="submit">Search Jobs</button>
+        </div>
+      </form>
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num"><%= stats.jobs %>+</div>
+          <div class="hero-stat-label">Active Jobs</div>
+        </div>
+        <div>
+          <div class="hero-stat-num"><%= stats.companies %>+</div>
+          <div class="hero-stat-label">Companies</div>
+        </div>
+        <div>
+          <div class="hero-stat-num"><%= stats.seekers %>+</div>
+          <div class="hero-stat-label">Job Seekers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<% if (categories && categories.length > 0) { %>
+<section id="categories" style="padding:60px 0;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Browse by Category</h2>
+      <a href="/seeker/jobs" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    <div class="categories-grid">
+      <% const catIcons = {Technology:'💻',Engineering:'⚙️',Design:'🎨',Marketing:'📣',Product:'📦',Finance:'💰',Healthcare:'🏥',Education:'📚',Sales:'📈',Operations:'🔧'}; %>
+      <% categories.forEach(cat => { %>
+      <a href="/seeker/jobs?category=<%= encodeURIComponent(cat.category) %>" class="category-card">
+        <span class="category-icon"><%= catIcons[cat.category] || '💼' %></span>
+        <%= cat.category %>
+        <div style="font-size:11px;color:var(--text3);font-weight:400;margin-top:4px;"><%= cat.count %> jobs</div>
+      </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Featured Jobs -->
+<section id="jobs" style="padding:60px 0;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Latest Jobs</h2>
+      <a href="/seeker/jobs" class="btn btn-outline btn-sm">See All Jobs →</a>
+    </div>
+    <% if (featuredJobs && featuredJobs.length > 0) { %>
+    <div class="jobs-grid">
+      <% featuredJobs.forEach(job => { %>
+      <a href="/auth/login" class="job-card" style="text-decoration:none;">
+        <div class="job-card-header">
+          <div style="display:flex;align-items:flex-start;gap:12px;flex:1;">
+            <div class="company-logo"><%= job.company_name.charAt(0) %></div>
+            <div style="flex:1;min-width:0;">
+              <div class="job-card-title"><%= job.title %></div>
+              <div class="job-card-company"><%= job.company_name %></div>
+            </div>
+          </div>
+          <% if (job.remote) { %><span class="badge badge-success">Remote</span><% } %>
+        </div>
+        <div class="job-card-meta">
+          <span class="job-meta-item">📍 <%= job.location || 'Not specified' %></span>
+          <span class="job-meta-item">⏰ <%= job.type %></span>
+          <% if (job.salary_min) { %>
+          <span class="job-meta-item">💰 $<%= (job.salary_min/1000).toFixed(0) %>k<% if (job.salary_max) { %>–$<%= (job.salary_max/1000).toFixed(0) %>k<% } %></span>
+          <% } %>
+          <% if (job.category) { %><span class="badge badge-primary" style="margin-top:0;"><%= job.category %></span><% } %>
+        </div>
+      </a>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">💼</div>
+      <div class="empty-title">No jobs yet</div>
+      <div class="empty-sub">Check back soon!</div>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="padding:60px 0;background:var(--bg2);border-top:1px solid var(--border);">
+  <div class="container" style="text-align:center;">
+    <h2 style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;margin-bottom:16px;">Ready to Get Started?</h2>
+    <p style="color:var(--text2);font-size:16px;margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;">Join thousands of professionals finding their next opportunity on JobPortal.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="/auth/register" class="btn btn-primary btn-lg">Find a Job →</a>
+      <a href="/auth/register" class="btn btn-outline btn-lg">Post a Job</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

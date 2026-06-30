@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<% const activePage = 'jobs'; %>
+<div class="page-wrapper">
+  <%- include('../partials/employer-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div><h1>My Job Postings</h1><p>Manage all your job listings</p></div>
+        <a href="/employer/jobs/new" class="btn btn-primary">+ Post New Job</a>
+      </div>
+    </div>
+    <% if (jobs && jobs.length > 0) { %>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Job Title</th><th>Type</th><th>Location</th><th>Applications</th><th>Status</th><th>Posted</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <% jobs.forEach(job => { %>
+            <tr>
+              <td>
+                <div style="font-weight:600;color:var(--text);font-size:14px;"><%= job.title %></div>
+                <% if (job.category) { %><span class="badge badge-gray" style="margin-top:4px;"><%= job.category %></span><% } %>
+              </td>
+              <td><span class="badge badge-primary"><%= job.type %></span></td>
+              <td style="font-size:13px;color:var(--text2);">📍 <%= job.location || 'N/A' %></td>
+              <td>
+                <a href="/employer/applications?job_id=<%= job.id %>" style="font-size:18px;font-weight:800;color:var(--primary-light);text-decoration:none;"><%= job.app_count || 0 %></a>
+                <span style="font-size:12px;color:var(--text3);margin-left:4px;">applicants</span>
+              </td>
+              <td>
+                <% const sc={active:'badge-success',pending:'badge-warning',closed:'badge-gray',rejected:'badge-danger'}; %>
+                <span class="badge <%= sc[job.status]||'badge-gray' %>">
+                  <%= job.status==='active'?'✅':job.status==='pending'?'⏳':job.status==='closed'?'🔒':'❌' %>
+                  <%= job.status %>
+                </span>
+              </td>
+              <td style="font-size:12px;color:var(--text3);"><%= new Date(job.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %></td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <a href="/employer/jobs/<%= job.id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+                  <form action="/employer/jobs/<%= job.id %>/delete" method="POST" onsubmit="return confirm('Delete this job? This cannot be undone.')">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon">💼</div>
+        <div class="empty-title">No job postings yet</div>
+        <div class="empty-sub">Post your first job to start finding great candidates.</div>
+        <a href="/employer/jobs/new" class="btn btn-primary">Post a Job →</a>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

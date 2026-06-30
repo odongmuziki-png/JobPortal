@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<% const activePage = 'saved'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/seeker-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header">
+      <h1>Saved Jobs</h1>
+      <p>Jobs you've bookmarked to apply to later</p>
+    </div>
+    <% if (savedJobs && savedJobs.length > 0) { %>
+    <div class="jobs-grid">
+      <% savedJobs.forEach(job => { %>
+      <div style="position:relative;">
+        <a href="/seeker/jobs/<%= job.id %>" class="job-card" style="text-decoration:none;display:block;">
+          <div class="job-card-header">
+            <div style="display:flex;align-items:flex-start;gap:12px;flex:1;">
+              <div class="company-logo"><%= job.company_name.charAt(0) %></div>
+              <div style="flex:1;min-width:0;">
+                <div class="job-card-title"><%= job.title %></div>
+                <div class="job-card-company"><%= job.company_name %></div>
+              </div>
+            </div>
+            <% if (job.remote) { %><span class="badge badge-success">Remote</span><% } %>
+          </div>
+          <div class="job-card-meta">
+            <span class="job-meta-item">📍 <%= job.location || 'Not specified' %></span>
+            <span class="job-meta-item">⏰ <%= job.type %></span>
+            <% if (job.salary_min) { %><span class="job-meta-item">💰 $<%= (job.salary_min/1000).toFixed(0) %>k+</span><% } %>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text3);">
+            Saved <%= new Date(job.saved_at).toLocaleDateString('en-US', {month:'short',day:'numeric'}) %>
+          </div>
+        </a>
+        <form action="/seeker/save/<%= job.id %>" method="POST" style="position:absolute;top:12px;right:12px;">
+          <button type="submit" class="btn btn-ghost btn-sm" title="Remove" style="padding:6px 8px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);">🗑️</button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon">🔖</div>
+        <div class="empty-title">No saved jobs yet</div>
+        <div class="empty-sub">Click the save button on any job to bookmark it for later.</div>
+        <a href="/seeker/jobs" class="btn btn-primary">Browse Jobs →</a>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,136 @@
+<%- include('../partials/header') %>
+<% const activePage = 'dashboard'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/employer-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>Welcome, <%= company.company_name %>! 🏢</h1>
+          <p>Manage your job postings and review applications</p>
+        </div>
+        <a href="/employer/jobs/new" class="btn btn-primary">+ Post New Job</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#6366f1,#8b5cf6);">
+        <div class="stat-icon" style="background:rgba(99,102,241,0.1);">💼</div>
+        <div class="stat-value"><%= stats.jobs %></div>
+        <div class="stat-label">Total Jobs Posted</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#10b981,#06b6d4);">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.1);">✅</div>
+        <div class="stat-value"><%= stats.activeJobs %></div>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#f59e0b,#ef4444);">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.1);">📋</div>
+        <div class="stat-value"><%= stats.applications %></div>
+        <div class="stat-label">Total Applications</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#06b6d4,#6366f1);">
+        <div class="stat-icon" style="background:rgba(6,182,212,0.1);">⏳</div>
+        <div class="stat-value"><%= stats.pending %></div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
+      <!-- Recent Applications -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Applications</h2>
+          <a href="/employer/applications" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <% if (recentApps && recentApps.length > 0) { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Candidate</th><th>Position</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              <% recentApps.forEach(app => { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="user-avatar" style="width:32px;height:32px;font-size:12px;flex-shrink:0;"><%= app.seeker_name.charAt(0).toUpperCase() %></div>
+                    <div>
+                      <div style="font-weight:600;font-size:14px;"><%= app.seeker_name %></div>
+                      <div style="font-size:12px;color:var(--text3);"><%= app.seeker_title || 'Job Seeker' %></div>
+                    </div>
+                  </div>
+                </td>
+                <td style="font-size:13px;color:var(--text2);"><%= app.job_title %></td>
+                <td>
+                  <% const sc={pending:'badge-warning',accepted:'badge-success',rejected:'badge-danger',interview:'badge-info'}; %>
+                  <span class="badge <%= sc[app.status]||'badge-gray' %>"><%= app.status %></span>
+                </td>
+                <td style="font-size:12px;color:var(--text3);">
+                  <%= new Date(app.created_at).toLocaleDateString('en-US', {month:'short',day:'numeric'}) %>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <div class="empty-state" style="padding:40px;">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No applications yet</div>
+          <div class="empty-sub">Post a job to start receiving applications</div>
+          <a href="/employer/jobs/new" class="btn btn-primary btn-sm">Post a Job</a>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Active jobs list -->
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Active Jobs</h2><a href="/employer/jobs" class="btn btn-ghost btn-sm">All</a></div>
+          <% if (activeJobs && activeJobs.length > 0) { %>
+            <% activeJobs.forEach(job => { %>
+            <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="flex:1;min-width:0;">
+                <a href="/employer/applications?job_id=<%= job.id %>" style="font-size:13px;font-weight:600;color:var(--text);text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= job.title %></a>
+                <div style="font-size:12px;color:var(--text3);">📍 <%= job.location || 'Not set' %></div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:16px;font-weight:800;color:var(--primary-light);"><%= job.app_count %></div>
+                <div style="font-size:11px;color:var(--text3);">apps</div>
+              </div>
+            </div>
+            <% }); %>
+          <% } else { %>
+          <div style="padding:20px;text-align:center;color:var(--text3);font-size:13px;">No active jobs</div>
+          <% } %>
+        </div>
+
+        <!-- Notifications -->
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Notifications</h2><a href="/employer/notifications" class="btn btn-ghost btn-sm">All</a></div>
+          <% if (notifications && notifications.length > 0) { %>
+            <% notifications.forEach(n => { %>
+            <div class="notification-item <%= !n.read ? 'unread' : '' %>">
+              <% if (!n.read) { %><div class="notif-dot"></div><% } else { %><div style="width:8px;"></div><% } %>
+              <div style="flex:1;min-width:0;">
+                <div class="notif-title" style="font-size:13px;"><%= n.title %></div>
+                <div class="notif-time"><%= new Date(n.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) %></div>
+              </div>
+            </div>
+            <% }); %>
+          <% } else { %>
+          <div style="padding:20px;text-align:center;color:var(--text3);font-size:13px;">No notifications</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

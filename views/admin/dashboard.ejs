@@ -1,0 +1,156 @@
+<%- include('../partials/header') %>
+<% const activePage = 'dashboard'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>Admin Dashboard 🛡️</h1>
+          <p>Full platform overview and control</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="/admin/jobs?status=pending" class="btn btn-warning btn-sm">⏳ Pending Jobs (<%= stats.pendingJobs %>)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#6366f1,#8b5cf6);">
+        <div class="stat-icon" style="background:rgba(99,102,241,0.1);">👥</div>
+        <div class="stat-value"><%= stats.users %></div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#10b981,#06b6d4);">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.1);">🎯</div>
+        <div class="stat-value"><%= stats.seekers %></div>
+        <div class="stat-label">Job Seekers</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#06b6d4,#6366f1);">
+        <div class="stat-icon" style="background:rgba(6,182,212,0.1);">🏢</div>
+        <div class="stat-value"><%= stats.employers %></div>
+        <div class="stat-label">Employers</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#f59e0b,#ef4444);">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.1);">💼</div>
+        <div class="stat-value"><%= stats.activeJobs %></div>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#ef4444,#f59e0b);">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.1);">⏳</div>
+        <div class="stat-value"><%= stats.pendingJobs %></div>
+        <div class="stat-label">Pending Approval</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#8b5cf6,#ec4899);">
+        <div class="stat-icon" style="background:rgba(139,92,246,0.1);">📋</div>
+        <div class="stat-value"><%= stats.applications %></div>
+        <div class="stat-label">Applications</div>
+      </div>
+      <div class="stat-card" style="--accent-color:linear-gradient(90deg,#06b6d4,#10b981);">
+        <div class="stat-icon" style="background:rgba(6,182,212,0.1);">🏭</div>
+        <div class="stat-value"><%= stats.companies %></div>
+        <div class="stat-label">Companies</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <!-- Pending Jobs -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pending Job Approvals</h2>
+          <a href="/admin/jobs?status=pending" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <% if (pendingJobs && pendingJobs.length > 0) { %>
+        <div style="padding:8px 0;">
+          <% pendingJobs.forEach(job => { %>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);gap:12px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= job.title %></div>
+              <div style="font-size:12px;color:var(--text2);margin-top:2px;"><%= job.company_name %></div>
+              <div style="font-size:11px;color:var(--text3);margin-top:2px;"><%= new Date(job.created_at).toLocaleDateString() %></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <form action="/admin/jobs/<%= job.id %>/status" method="POST">
+                <input type="hidden" name="status" value="active">
+                <button type="submit" class="btn btn-success btn-sm">✓ Approve</button>
+              </form>
+              <form action="/admin/jobs/<%= job.id %>/status" method="POST">
+                <input type="hidden" name="status" value="rejected">
+                <button type="submit" class="btn btn-danger btn-sm">✗ Reject</button>
+              </form>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+        <% } else { %>
+        <div class="empty-state" style="padding:32px;">
+          <div class="empty-icon">✅</div>
+          <div class="empty-title">All clear!</div>
+          <div class="empty-sub">No pending approvals</div>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Users</h2>
+          <a href="/admin/users" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+            <tbody>
+              <% recentUsers.forEach(u => { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="user-avatar" style="width:28px;height:28px;font-size:11px;"><%= u.name.charAt(0).toUpperCase() %></div>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;"><%= u.name %></div>
+                      <div style="font-size:11px;color:var(--text3);"><%= u.email %></div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge <%= u.role==='employer'?'badge-info':'badge-primary' %>"><%= u.role %></span></td>
+                <td><span class="badge <%= u.status==='active'?'badge-success':'badge-danger' %>"><%= u.status %></span></td>
+                <td style="font-size:12px;color:var(--text3);"><%= new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) %></td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-header">
+        <h2 class="card-title">Recent Applications</h2>
+        <a href="/admin/applications" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Job</th><th>Company</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            <% recentApps.forEach(app => { %>
+            <tr>
+              <td style="font-size:13px;font-weight:600;"><%= app.seeker_name %></td>
+              <td style="font-size:13px;color:var(--text2);"><%= app.job_title %></td>
+              <td style="font-size:13px;color:var(--text3);"><%= app.company_name %></td>
+              <td><% const sc={pending:'badge-warning',accepted:'badge-success',rejected:'badge-danger',interview:'badge-info'}; %><span class="badge <%= sc[app.status]||'badge-gray' %>"><%= app.status %></span></td>
+              <td style="font-size:12px;color:var(--text3);"><%= new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

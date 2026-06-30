@@ -1,0 +1,139 @@
+<%- include('../partials/header') %>
+<% const activePage = job ? 'jobs' : 'post-job'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/employer-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <a href="/employer/jobs" class="btn btn-outline btn-sm">← Back</a>
+        <div>
+          <h1><%= job ? 'Edit Job Posting' : 'Post a New Job' %></h1>
+          <p><%= job ? 'Update your job listing details' : 'Fill in the details to attract the best candidates' %></p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Job Details</h2></div>
+        <div class="card-body">
+          <form method="POST" action="<%= job ? '/employer/jobs/' + job.id : '/employer/jobs' %>">
+            <div class="form-group">
+              <label class="form-label">Job Title *</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Senior React Developer" value="<%= job ? job.title : '' %>" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Job Description *</label>
+              <textarea name="description" class="form-control" rows="8" placeholder="Describe the role, responsibilities, and what makes this opportunity exciting..." required><%= job ? job.description : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Requirements</label>
+              <textarea name="requirements" class="form-control" rows="4" placeholder="List the skills, experience, and qualifications needed..."><%= job ? job.requirements : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Benefits & Perks</label>
+              <textarea name="benefits" class="form-control" rows="3" placeholder="Health insurance, remote work, stock options, flexible hours..."><%= job ? job.benefits : '' %></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Job Type *</label>
+                <select name="type" class="form-control" required>
+                  <option value="full-time" <%= job && job.type==='full-time' ? 'selected' : '' %>>Full-time</option>
+                  <option value="part-time" <%= job && job.type==='part-time' ? 'selected' : '' %>>Part-time</option>
+                  <option value="contract" <%= job && job.type==='contract' ? 'selected' : '' %>>Contract</option>
+                  <option value="internship" <%= job && job.type==='internship' ? 'selected' : '' %>>Internship</option>
+                  <option value="freelance" <%= job && job.type==='freelance' ? 'selected' : '' %>>Freelance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-control">
+                  <option value="">Select category</option>
+                  <% ['Technology','Engineering','Design','Marketing','Product','Finance','Healthcare','Education','Sales','Operations','HR','Legal','Other'].forEach(cat => { %>
+                  <option value="<%= cat %>" <%= job && job.category===cat ? 'selected' : '' %>><%= cat %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Location</label>
+              <input type="text" name="location" class="form-control" placeholder="City, State or Remote" value="<%= job ? job.location : '' %>">
+            </div>
+
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label class="form-label">Min Salary</label>
+                <input type="number" name="salary_min" class="form-control" placeholder="60000" value="<%= job && job.salary_min ? job.salary_min : '' %>">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Max Salary</label>
+                <input type="number" name="salary_max" class="form-control" placeholder="90000" value="<%= job && job.salary_max ? job.salary_max : '' %>">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Currency</label>
+                <select name="currency" class="form-control">
+                  <option value="USD" <%= !job || job.currency==='USD' ? 'selected' : '' %>>USD</option>
+                  <option value="EUR" <%= job && job.currency==='EUR' ? 'selected' : '' %>>EUR</option>
+                  <option value="GBP" <%= job && job.currency==='GBP' ? 'selected' : '' %>>GBP</option>
+                  <option value="UGX" <%= job && job.currency==='UGX' ? 'selected' : '' %>>UGX</option>
+                  <option value="KES" <%= job && job.currency==='KES' ? 'selected' : '' %>>KES</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" name="remote" value="1" <%= job && job.remote ? 'checked' : '' %> style="width:18px;height:18px;accent-color:var(--primary);">
+                <div>
+                  <span style="font-size:14px;font-weight:600;color:var(--text);">Remote Position</span>
+                  <div style="font-size:12px;color:var(--text3);">Check this if the job can be done remotely</div>
+                </div>
+              </label>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button type="submit" class="btn btn-primary"><%= job ? '✓ Update Job' : '🚀 Post Job' %></button>
+              <a href="/employer/jobs" class="btn btn-outline">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Posting Tips 💡</h2></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+            <div style="font-weight:600;color:var(--text);margin-bottom:4px;">📝 Clear Title</div>
+            Use a specific job title that candidates search for.
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+            <div style="font-weight:600;color:var(--text);margin-bottom:4px;">🎯 Be Specific</div>
+            List exact skills and years of experience required.
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+            <div style="font-weight:600;color:var(--text);margin-bottom:4px;">💰 Show Salary</div>
+            Jobs with salary ranges get 3x more applicants.
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">
+            <div style="font-weight:600;color:var(--text);margin-bottom:4px;">⏳ Review Time</div>
+            Jobs require admin approval before going live (usually within 24 hours).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

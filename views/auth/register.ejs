@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+
+<div style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 24px;background:radial-gradient(ellipse at 40% 60%, rgba(6,182,212,0.06) 0%, transparent 60%);">
+  <div style="width:100%;max-width:460px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <h1 style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;">Create Account</h1>
+      <p style="color:var(--text2);font-size:14px;">Join JobPortal and start your journey</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <%- include('../partials/flash', { messages }) %>
+
+        <form method="POST" action="/auth/register">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Your full name" required autofocus>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">I am a...</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <label style="display:flex;align-items:center;gap:10px;padding:14px;background:var(--bg3);border:2px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;" id="role-seeker-label">
+                <input type="radio" name="role" value="seeker" required style="accent-color:var(--primary);" onchange="highlightRole(this)">
+                <div>
+                  <div style="font-size:20px;">🎯</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:4px;">Job Seeker</div>
+                  <div style="font-size:11px;color:var(--text3);">Find jobs</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:center;gap:10px;padding:14px;background:var(--bg3);border:2px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;" id="role-employer-label">
+                <input type="radio" name="role" value="employer" style="accent-color:var(--primary);" onchange="highlightRole(this)">
+                <div>
+                  <div style="font-size:20px;">🏢</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:4px;">Employer</div>
+                  <div style="font-size:11px;color:var(--text3);">Post jobs</div>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group mb-0">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+            </div>
+            <div class="form-group mb-0">
+              <label class="form-label">Confirm Password</label>
+              <input type="password" name="confirmPassword" class="form-control" placeholder="Repeat password" required>
+            </div>
+          </div>
+          <div style="margin-top:20px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">Create Account →</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+        <p style="text-align:center;font-size:13px;color:var(--text2);">
+          Already have an account? <a href="/auth/login" style="color:var(--primary-light);font-weight:600;">Sign in →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function highlightRole(radio) {
+  document.querySelectorAll('[id^="role-"]').forEach(el => {
+    el.style.borderColor = 'var(--border2)';
+    el.style.background = 'var(--bg3)';
+  });
+  radio.closest('label').style.borderColor = 'var(--primary)';
+  radio.closest('label').style.background = 'rgba(99,102,241,0.08)';
+}
+</script>
+
+<%- include('../partials/footer') %>

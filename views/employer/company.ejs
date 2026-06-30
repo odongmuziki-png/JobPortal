@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+<% const activePage = 'company'; %>
+<div class="page-wrapper">
+  <%- include('../partials/employer-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header"><h1>Company Profile</h1><p>Build a compelling company page to attract top talent</p></div>
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:24px;">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Company Information</h2></div>
+        <div class="card-body">
+          <form method="POST" action="/employer/company">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Company Name *</label>
+                <input type="text" name="company_name" class="form-control" placeholder="Your Company Inc." value="<%= company.company_name || '' %>" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Industry</label>
+                <select name="industry" class="form-control">
+                  <option value="">Select industry</option>
+                  <% ['Technology','Finance','Healthcare','Education','Retail','Manufacturing','Media','Government','Non-profit','Other'].forEach(ind => { %>
+                  <option value="<%= ind %>" <%= company.industry===ind?'selected':'' %>><%= ind %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Company Size</label>
+                <select name="company_size" class="form-control">
+                  <option value="">Select size</option>
+                  <% ['1-10','11-50','50-200','200-500','500-1000','1000+'].forEach(s => { %>
+                  <option value="<%= s %>" <%= company.company_size===s?'selected':'' %>><%= s %> employees</option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" placeholder="City, Country" value="<%= company.location || '' %>">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Website</label>
+              <input type="url" name="website" class="form-control" placeholder="https://yourcompany.com" value="<%= company.website || '' %>">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Company Description</label>
+              <textarea name="description" class="form-control" rows="5" placeholder="Tell candidates about your company culture, mission, and what makes you a great place to work..."><%= company.description || '' %></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Company Profile</button>
+          </form>
+        </div>
+      </div>
+      <div class="card" style="align-self:start;">
+        <div class="card-header"><h2 class="card-title">Profile Preview</h2></div>
+        <div class="card-body" style="text-align:center;">
+          <div class="company-logo" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;">
+            <%= company.company_name ? company.company_name.charAt(0) : '?' %>
+          </div>
+          <div style="font-weight:700;font-size:16px;"><%= company.company_name || 'Your Company' %></div>
+          <div style="font-size:13px;color:var(--text2);margin-top:4px;"><%= company.industry || 'Industry' %></div>
+          <% if (company.location) { %><div style="font-size:13px;color:var(--text3);margin-top:4px;">📍 <%= company.location %></div><% } %>
+          <% if (company.verified) { %><div class="badge badge-success" style="margin:10px auto;display:inline-flex;">✓ Verified Company</div><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

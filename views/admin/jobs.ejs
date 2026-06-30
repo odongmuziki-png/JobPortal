@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+<% const activePage = 'jobs'; %>
+<div class="page-wrapper">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header"><h1>Manage Jobs</h1><p>Review, approve, and manage all job listings</p></div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-body" style="padding:16px 20px;">
+        <form method="GET" action="/admin/jobs">
+          <div style="display:flex;gap:12px;align-items:flex-end;">
+            <div>
+              <label class="form-label">Status</label>
+              <select name="status" class="form-control">
+                <option value="">All</option>
+                <option value="pending" <%= filters.status==='pending'?'selected':'' %>>⏳ Pending</option>
+                <option value="active" <%= filters.status==='active'?'selected':'' %>>✅ Active</option>
+                <option value="closed" <%= filters.status==='closed'?'selected':'' %>>🔒 Closed</option>
+                <option value="rejected" <%= filters.status==='rejected'?'selected':'' %>>❌ Rejected</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="/admin/jobs" class="btn btn-outline">Reset</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Job Title</th><th>Company</th><th>Employer</th><th>Type</th><th>Apps</th><th>Status</th><th>Posted</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% jobs.forEach(job => { %>
+            <tr>
+              <td style="font-weight:600;font-size:14px;max-width:180px;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= job.title %></div></td>
+              <td style="font-size:13px;color:var(--text2);"><%= job.company_name %></td>
+              <td style="font-size:13px;color:var(--text3);"><%= job.employer_name %></td>
+              <td><span class="badge badge-gray"><%= job.type %></span></td>
+              <td style="font-weight:700;color:var(--primary-light);"><%= job.app_count || 0 %></td>
+              <td>
+                <% const sc={active:'badge-success',pending:'badge-warning',closed:'badge-gray',rejected:'badge-danger'}; %>
+                <span class="badge <%= sc[job.status]||'badge-gray' %>"><%= job.status %></span>
+              </td>
+              <td style="font-size:12px;color:var(--text3);"><%= new Date(job.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}) %></td>
+              <td>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <% if (job.status !== 'active') { %>
+                  <form action="/admin/jobs/<%= job.id %>/status" method="POST">
+                    <input type="hidden" name="status" value="active">
+                    <button type="submit" class="btn btn-success btn-sm">✓ Approve</button>
+                  </form>
+                  <% } %>
+                  <% if (job.status !== 'rejected') { %>
+                  <form action="/admin/jobs/<%= job.id %>/status" method="POST">
+                    <input type="hidden" name="status" value="rejected">
+                    <button type="submit" class="btn btn-warning btn-sm">Reject</button>
+                  </form>
+                  <% } %>
+                  <form action="/admin/jobs/<%= job.id %>/delete" method="POST" onsubmit="return confirm('Delete job?')">
+                    <button type="submit" class="btn btn-danger btn-sm">Del</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

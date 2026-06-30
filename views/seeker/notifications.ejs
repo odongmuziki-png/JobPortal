@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<% const activePage = 'notifications'; %>
+<div class="page-wrapper">
+  <%- include('../partials/seeker-sidebar') %>
+  <div class="main-content">
+    <div class="page-header"><h1>Notifications</h1><p>Stay updated on your applications and activity</p></div>
+    <div class="card">
+      <% if (notifications && notifications.length > 0) { %>
+        <% notifications.forEach(n => { %>
+        <div class="notification-item">
+          <div style="width:36px;height:36px;border-radius:50%;background:<%= n.type==='success'?'rgba(16,185,129,0.15)':n.type==='error'?'rgba(239,68,68,0.15)':'rgba(99,102,241,0.15)' %>;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;">
+            <%= n.type==='success'?'✅':n.type==='error'?'❌':'🔔' %>
+          </div>
+          <div style="flex:1;">
+            <div class="notif-title"><%= n.title %></div>
+            <div class="notif-msg"><%= n.message %></div>
+            <div class="notif-time"><%= new Date(n.created_at).toLocaleString('en-US', {month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}) %></div>
+          </div>
+          <% if (n.link) { %><a href="<%= n.link %>" class="btn btn-outline btn-sm">View →</a><% } %>
+        </div>
+        <% }); %>
+      <% } else { %>
+      <div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-title">No notifications</div><div class="empty-sub">You're all caught up!</div></div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

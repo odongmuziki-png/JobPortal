@@ -1,0 +1,203 @@
+<%- include('../partials/header') %>
+<% const activePage = 'jobs'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/seeker-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+
+    <!-- Back -->
+    <div style="margin-bottom:20px;">
+      <a href="/seeker/jobs" class="btn btn-outline btn-sm">← Back to Jobs</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
+      <!-- Main -->
+      <div>
+        <!-- Job Header Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-body">
+            <div style="display:flex;align-items:flex-start;gap:20px;margin-bottom:20px;">
+              <div class="company-logo" style="width:64px;height:64px;font-size:24px;border-radius:12px;">
+                <%= job.company_name.charAt(0) %>
+              </div>
+              <div style="flex:1;">
+                <h1 style="font-size:22px;font-weight:800;margin-bottom:6px;"><%= job.title %></h1>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <a href="#company" style="font-size:15px;font-weight:600;color:var(--primary-light);"><%= job.company_name %></a>
+                  <% if (job.verified) { %><span class="badge badge-success" style="font-size:11px;">✓ Verified</span><% } %>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <form action="/seeker/save/<%= job.id %>" method="POST">
+                  <button type="submit" class="btn btn-outline btn-sm" title="<%= saved ? 'Unsave' : 'Save' %>">
+                    <%= saved ? '🔖 Saved' : '🤍 Save' %>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Meta pills -->
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+              <div style="display:flex;align-items:center;gap:6px;background:var(--bg3);padding:8px 14px;border-radius:99px;font-size:13px;color:var(--text2);">
+                📍 <%= job.location || 'Not specified' %>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;background:var(--bg3);padding:8px 14px;border-radius:99px;font-size:13px;color:var(--text2);">
+                ⏰ <%= job.type %>
+              </div>
+              <% if (job.remote) { %>
+              <div style="display:flex;align-items:center;gap:6px;background:rgba(16,185,129,0.1);padding:8px 14px;border-radius:99px;font-size:13px;color:#34d399;">
+                🌐 Remote
+              </div>
+              <% } %>
+              <% if (job.salary_min) { %>
+              <div style="display:flex;align-items:center;gap:6px;background:rgba(99,102,241,0.1);padding:8px 14px;border-radius:99px;font-size:13px;color:var(--primary-light);">
+                💰 $<%= job.salary_min.toLocaleString() %><% if (job.salary_max) { %>–$<%= job.salary_max.toLocaleString() %><% } %> <%= job.currency %>
+              </div>
+              <% } %>
+              <% if (job.category) { %>
+              <span class="badge badge-primary"><%= job.category %></span>
+              <% } %>
+            </div>
+
+            <!-- Apply -->
+            <% if (!applied) { %>
+            <button onclick="document.getElementById('apply-modal').style.display='flex'" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+              Apply Now →
+            </button>
+            <% } else { %>
+            <div class="alert alert-success" style="text-align:center;justify-content:center;">✅ You've already applied for this position</div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header"><h2 class="card-title">Job Description</h2></div>
+          <div class="card-body">
+            <div style="color:var(--text2);line-height:1.8;white-space:pre-wrap;font-size:14px;"><%= job.description %></div>
+          </div>
+        </div>
+
+        <% if (job.requirements) { %>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header"><h2 class="card-title">Requirements</h2></div>
+          <div class="card-body">
+            <div style="color:var(--text2);line-height:1.8;white-space:pre-wrap;font-size:14px;"><%= job.requirements %></div>
+          </div>
+        </div>
+        <% } %>
+
+        <% if (job.benefits) { %>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header"><h2 class="card-title">Benefits & Perks</h2></div>
+          <div class="card-body">
+            <div style="color:var(--text2);line-height:1.8;white-space:pre-wrap;font-size:14px;"><%= job.benefits %></div>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Company section -->
+        <div class="card" id="company">
+          <div class="card-header"><h2 class="card-title">About <%= job.company_name %></h2></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+              <div class="company-logo"><%= job.company_name.charAt(0) %></div>
+              <div>
+                <div style="font-weight:700;font-size:16px;"><%= job.company_name %></div>
+                <div style="font-size:13px;color:var(--text2);"><%= job.industry || 'Technology' %></div>
+              </div>
+            </div>
+            <% if (job.company_desc) { %>
+            <p style="color:var(--text2);font-size:14px;line-height:1.7;margin-bottom:16px;"><%= job.company_desc %></p>
+            <% } %>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;">
+              <% if (job.company_location) { %>
+              <div style="font-size:13px;color:var(--text2);">📍 <%= job.company_location %></div>
+              <% } %>
+              <% if (job.company_size) { %>
+              <div style="font-size:13px;color:var(--text2);">👥 <%= job.company_size %> employees</div>
+              <% } %>
+              <% if (job.website) { %>
+              <a href="<%= job.website %>" target="_blank" style="font-size:13px;color:var(--primary-light);">🔗 Company Website</a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Job Overview -->
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Job Overview</h2></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+              <span style="font-size:13px;color:var(--text3);">Posted</span>
+              <span style="font-size:13px;font-weight:600;"><%= new Date(job.created_at).toLocaleDateString('en-US', {month:'long',day:'numeric',year:'numeric'}) %></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+              <span style="font-size:13px;color:var(--text3);">Type</span>
+              <span class="badge badge-primary"><%= job.type %></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
+              <span style="font-size:13px;color:var(--text3);">Views</span>
+              <span style="font-size:13px;font-weight:600;"><%= job.views || 0 %></span>
+            </div>
+            <% if (job.salary_min) { %>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;color:var(--text3);">Salary</span>
+              <span style="font-size:13px;font-weight:600;color:var(--success);">$<%= (job.salary_min/1000).toFixed(0) %>k+</span>
+            </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Similar Jobs -->
+        <% if (similar && similar.length > 0) { %>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Similar Jobs</h2></div>
+          <div style="padding:12px;">
+            <% similar.forEach(sj => { %>
+            <a href="/seeker/jobs/<%= sj.id %>" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius-sm);text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
+              <div class="company-logo" style="width:36px;height:36px;font-size:14px;"><%= sj.company_name.charAt(0) %></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= sj.title %></div>
+                <div style="font-size:12px;color:var(--text3);"><%= sj.company_name %></div>
+              </div>
+            </a>
+            <% }); %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Apply Modal -->
+<div id="apply-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;padding:24px;">
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);max-width:500px;width:100%;max-height:90vh;overflow-y:auto;">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <h2 style="font-size:18px;font-weight:700;">Apply for <%= job.title %></h2>
+      <button onclick="document.getElementById('apply-modal').style.display='none'" class="btn btn-ghost" style="font-size:20px;padding:4px 8px;">×</button>
+    </div>
+    <div style="padding:24px;">
+      <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:14px;margin-bottom:20px;">
+        <div style="font-size:13px;color:var(--text2);">Applying to <strong style="color:var(--text);"><%= job.title %></strong> at <strong style="color:var(--primary-light);"><%= job.company_name %></strong></div>
+      </div>
+      <form action="/seeker/apply/<%= job.id %>" method="POST">
+        <div class="form-group">
+          <label class="form-label">Cover Letter <span style="color:var(--text3);font-weight:400;text-transform:none;">(optional)</span></label>
+          <textarea name="cover_letter" class="form-control" rows="6" placeholder="Tell the employer why you're a great fit for this role..."></textarea>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">Submit Application ✓</button>
+          <button type="button" onclick="document.getElementById('apply-modal').style.display='none'" class="btn btn-outline">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

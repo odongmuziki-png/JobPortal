@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+<% const activePage = 'settings'; %>
+<div class="page-wrapper">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header"><h1>Settings</h1><p>Platform configuration and admin management</p></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <!-- Create Admin -->
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Create Admin Account</h2></div>
+        <div class="card-body">
+          <form method="POST" action="/admin/settings/create-admin">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" name="name" class="form-control" placeholder="Admin Name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="admin@jobportal.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Admin</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Platform Info -->
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Platform Info</h2></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+          <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:16px;">
+            <div style="font-size:12px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Email Config</div>
+            <div style="font-size:13px;color:var(--text2);">
+              <% if (process && process.env && process.env.EMAIL_HOST) { %>
+              ✅ SMTP configured: <%= process.env.EMAIL_HOST %>
+              <% } else { %>
+              📧 Using Ethereal test email (dev mode)<br>
+              <span style="font-size:12px;color:var(--text3);">Configure .env for production SMTP</span>
+              <% } %>
+            </div>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:16px;">
+            <div style="font-size:12px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Environment</div>
+            <div style="font-size:13px;color:var(--text2);">
+              Mode: <%= process.env.NODE_ENV || 'development' %><br>
+              Port: <%= process.env.PORT || 3000 %>
+            </div>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:16px;">
+            <div style="font-size:12px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Email Config (.env)</div>
+            <div style="font-size:12px;color:var(--text3);font-family:monospace;line-height:2;">
+              EMAIL_HOST=smtp.gmail.com<br>
+              EMAIL_PORT=587<br>
+              EMAIL_USER=your@gmail.com<br>
+              EMAIL_PASS=your-app-password<br>
+              SITE_URL=http://localhost:3000
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,29 @@
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Admin Panel</div>
+    <a href="/admin/dashboard" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+      <span class="icon">📊</span> Dashboard
+    </a>
+    <a href="/admin/users" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'users' ? 'active' : '' %>">
+      <span class="icon">👥</span> Users
+    </a>
+    <a href="/admin/jobs" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'jobs' ? 'active' : '' %>">
+      <span class="icon">💼</span> Jobs
+    </a>
+    <a href="/admin/companies" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'companies' ? 'active' : '' %>">
+      <span class="icon">🏢</span> Companies
+    </a>
+    <a href="/admin/applications" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'applications' ? 'active' : '' %>">
+      <span class="icon">📋</span> Applications
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">System</div>
+    <a href="/admin/settings" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'active' : '' %>">
+      <span class="icon">⚙️</span> Settings
+    </a>
+    <a href="/auth/logout" class="sidebar-link">
+      <span class="icon">🚪</span> Sign Out
+    </a>
+  </div>
+</aside>

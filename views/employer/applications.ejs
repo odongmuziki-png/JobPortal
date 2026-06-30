@@ -1,0 +1,129 @@
+<%- include('../partials/header') %>
+<% const activePage = 'applications'; %>
+<div class="page-wrapper">
+  <%- include('../partials/employer-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header"><h1>Applications</h1><p>Review and manage candidate applications</p></div>
+
+    <!-- Filters -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-body" style="padding:16px 20px;">
+        <form method="GET" action="/employer/applications">
+          <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+            <div>
+              <label class="form-label">Filter by Job</label>
+              <select name="job_id" class="form-control" style="min-width:200px;">
+                <option value="">All Jobs</option>
+                <% if (myJobs) myJobs.forEach(j => { %>
+                <option value="<%= j.id %>" <%= filters.job_id == j.id ? 'selected' : '' %>><%= j.title %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Status</label>
+              <select name="status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="pending" <%= filters.status==='pending' ? 'selected' : '' %>>Pending</option>
+                <option value="interview" <%= filters.status==='interview' ? 'selected' : '' %>>Interview</option>
+                <option value="accepted" <%= filters.status==='accepted' ? 'selected' : '' %>>Accepted</option>
+                <option value="rejected" <%= filters.status==='rejected' ? 'selected' : '' %>>Rejected</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="/employer/applications" class="btn btn-outline">Reset</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <% if (applications && applications.length > 0) { %>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <% applications.forEach(app => { %>
+      <div class="card">
+        <div style="padding:20px;">
+          <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+            <!-- Avatar -->
+            <div class="user-avatar" style="width:48px;height:48px;font-size:18px;flex-shrink:0;"><%= app.seeker_name.charAt(0).toUpperCase() %></div>
+
+            <!-- Info -->
+            <div style="flex:1;min-width:200px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <h3 style="font-size:16px;font-weight:700;color:var(--text);"><%= app.seeker_name %></h3>
+                <% const sc={pending:'badge-warning',accepted:'badge-success',rejected:'badge-danger',interview:'badge-info'}; %>
+                <span class="badge <%= sc[app.status]||'badge-gray' %>"><%= app.status %></span>
+              </div>
+              <div style="font-size:13px;color:var(--primary-light);margin-bottom:6px;"><%= app.seeker_title || 'Job Seeker' %></div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:var(--text3);">📧 <%= app.seeker_email %></span>
+                <% if (app.seeker_location) { %><span style="font-size:12px;color:var(--text3);">📍 <%= app.seeker_location %></span><% } %>
+                <span style="font-size:12px;color:var(--text3);">Applied: <%= new Date(app.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %></span>
+              </div>
+              <div style="margin-top:6px;font-size:12px;color:var(--text2);">For: <strong style="color:var(--text);"><%= app.job_title %></strong></div>
+              <% if (app.skills) { %>
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                <% app.skills.split(',').slice(0,4).forEach(sk => { %>
+                <span class="badge badge-gray" style="font-size:11px;"><%= sk.trim() %></span>
+                <% }); %>
+              </div>
+              <% } %>
+            </div>
+
+            <!-- Actions -->
+            <div style="flex-shrink:0;">
+              <button onclick="togglePanel('<%= app.id %>')" class="btn btn-outline btn-sm">Review →</button>
+            </div>
+          </div>
+
+          <!-- Expand panel -->
+          <div id="panel-<%= app.id %>" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+            <% if (app.cover_letter) { %>
+            <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;">
+              <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text3);margin-bottom:8px;">Cover Letter</div>
+              <p style="font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap;"><%= app.cover_letter %></p>
+            </div>
+            <% } %>
+
+            <form action="/employer/applications/<%= app.id %>/status" method="POST">
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
+                <div>
+                  <label class="form-label">Update Status</label>
+                  <select name="status" class="form-control">
+                    <option value="pending" <%= app.status==='pending'?'selected':'' %>>⏳ Pending</option>
+                    <option value="interview" <%= app.status==='interview'?'selected':'' %>>🎯 Interview</option>
+                    <option value="accepted" <%= app.status==='accepted'?'selected':'' %>>✅ Accepted</option>
+                    <option value="rejected" <%= app.status==='rejected'?'selected':'' %>>❌ Rejected</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">Notes to Candidate</label>
+                  <input type="text" name="employer_notes" class="form-control" placeholder="Optional feedback..." value="<%= app.employer_notes || '' %>">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Save & Notify</button>
+              </div>
+              <p style="font-size:12px;color:var(--text3);margin-top:8px;">📧 The candidate will receive an email notification when you update their status.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No applications found</div>
+        <div class="empty-sub">Applications will appear here when candidates apply to your jobs.</div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+function togglePanel(id) {
+  const panel = document.getElementById('panel-' + id);
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+<%- include('../partials/footer') %>

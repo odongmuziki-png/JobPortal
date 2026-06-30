@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 24px;text-align:center;">
+  <div>
+    <div style="font-size:80px;margin-bottom:16px;"><%= code === 404 ? '🔍' : '⚠️' %></div>
+    <h1 style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--primary);margin-bottom:8px;"><%= code || '500' %></h1>
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:12px;"><%= title %></h2>
+    <p style="color:var(--text2);font-size:15px;margin-bottom:32px;max-width:400px;"><%= message %></p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <a href="/" class="btn btn-primary">← Go Home</a>
+      <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

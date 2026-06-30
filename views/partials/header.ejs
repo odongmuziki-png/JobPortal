@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | JobPortal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    .nav-dropdown { position: relative; }
+    .nav-dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      min-width: 180px;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      overflow: hidden;
+    }
+    .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+    .nav-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--text2);
+      transition: background 0.15s;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-dropdown-item:last-child { border-bottom: none; }
+    .nav-dropdown-item:hover { background: var(--bg3); color: var(--text); }
+    .notif-badge-nav {
+      background: var(--danger);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 99px;
+      min-width: 16px;
+      text-align: center;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-brand">⚡ JobPortal</a>
+
+    <% if (!user) { %>
+    <ul class="navbar-nav">
+      <li><a href="/">Home</a></li>
+      <li><a href="/#jobs">Jobs</a></li>
+      <li><a href="/#categories">Categories</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="/auth/login" class="btn btn-outline btn-sm">Sign In</a>
+      <a href="/auth/register" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+    <% } else if (user.role === 'seeker') { %>
+    <ul class="navbar-nav">
+      <li><a href="/seeker/dashboard">Dashboard</a></li>
+      <li><a href="/seeker/jobs">Browse Jobs</a></li>
+      <li><a href="/seeker/applications">My Applications</a></li>
+      <li><a href="/seeker/saved">Saved</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="/seeker/notifications" class="btn btn-ghost btn-sm" title="Notifications">
+        🔔 <% if (typeof unreadCount !== 'undefined' && unreadCount > 0) { %><span class="notif-badge-nav"><%= unreadCount %></span><% } %>
+      </a>
+      <div class="nav-dropdown">
+        <div class="user-menu">
+          <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+          <span><%= user.name.split(' ')[0] %></span>
+          <span style="color:var(--text3)">▾</span>
+        </div>
+        <div class="nav-dropdown-menu">
+          <a href="/seeker/profile" class="nav-dropdown-item">👤 My Profile</a>
+          <a href="/seeker/applications" class="nav-dropdown-item">📋 Applications</a>
+          <a href="/seeker/saved" class="nav-dropdown-item">🔖 Saved Jobs</a>
+          <a href="/auth/logout" class="nav-dropdown-item">🚪 Sign Out</a>
+        </div>
+      </div>
+    </div>
+    <% } else if (user.role === 'employer') { %>
+    <ul class="navbar-nav">
+      <li><a href="/employer/dashboard">Dashboard</a></li>
+      <li><a href="/employer/jobs">My Jobs</a></li>
+      <li><a href="/employer/applications">Applications</a></li>
+      <li><a href="/employer/jobs/new" class="btn btn-primary btn-sm">+ Post Job</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="/employer/notifications" class="btn btn-ghost btn-sm">
+        🔔 <% if (typeof unreadCount !== 'undefined' && unreadCount > 0) { %><span class="notif-badge-nav"><%= unreadCount %></span><% } %>
+      </a>
+      <div class="nav-dropdown">
+        <div class="user-menu">
+          <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+          <span><%= user.name.split(' ')[0] %></span>
+          <span style="color:var(--text3)">▾</span>
+        </div>
+        <div class="nav-dropdown-menu">
+          <a href="/employer/company" class="nav-dropdown-item">🏢 Company Profile</a>
+          <a href="/employer/jobs" class="nav-dropdown-item">💼 My Jobs</a>
+          <a href="/auth/logout" class="nav-dropdown-item">🚪 Sign Out</a>
+        </div>
+      </div>
+    </div>
+    <% } else if (user.role === 'admin') { %>
+    <ul class="navbar-nav">
+      <li><a href="/admin/dashboard">Dashboard</a></li>
+      <li><a href="/admin/jobs">Jobs</a></li>
+      <li><a href="/admin/users">Users</a></li>
+      <li><a href="/admin/companies">Companies</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <div class="nav-dropdown">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: linear-gradient(135deg, #ef4444, #f97316)"><%= user.name.charAt(0).toUpperCase() %></div>
+          <span><%= user.name.split(' ')[0] %></span>
+          <span style="color:var(--text3)">▾</span>
+        </div>
+        <div class="nav-dropdown-menu">
+          <a href="/admin/settings" class="nav-dropdown-item">⚙️ Settings</a>
+          <a href="/auth/logout" class="nav-dropdown-item">🚪 Sign Out</a>
+        </div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</nav>

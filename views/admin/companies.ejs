@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+<% const activePage = 'companies'; %>
+<div class="page-wrapper">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+    <div class="page-header"><h1>Companies</h1><p>Manage and verify employer companies</p></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Company</th><th>Owner</th><th>Industry</th><th>Size</th><th>Jobs</th><th>Verified</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% companies.forEach(c => { %>
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="company-logo" style="width:36px;height:36px;font-size:14px;"><%= c.company_name.charAt(0) %></div>
+                  <div>
+                    <div style="font-weight:600;font-size:14px;"><%= c.company_name %></div>
+                    <% if (c.website) { %><a href="<%= c.website %>" target="_blank" style="font-size:11px;color:var(--primary-light);">🔗 Website</a><% } %>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div style="font-size:13px;color:var(--text2);"><%= c.owner_name %></div>
+                <div style="font-size:11px;color:var(--text3);"><%= c.owner_email %></div>
+              </td>
+              <td style="font-size:13px;color:var(--text2);"><%=c.industry||'—'%></td>
+              <td style="font-size:13px;color:var(--text3);"><%=c.company_size||'—'%></td>
+              <td style="font-weight:700;color:var(--primary-light);"><%=c.job_count||0%></td>
+              <td>
+                <span class="badge <%=c.verified?'badge-success':'badge-gray'%>"><%=c.verified?'✓ Verified':'Unverified'%></span>
+              </td>
+              <td style="font-size:12px;color:var(--text3);"><%= new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %></td>
+              <td>
+                <form action="/admin/companies/<%= c.id %>/verify" method="POST">
+                  <input type="hidden" name="verified" value="<%= c.verified ? '0' : '1' %>">
+                  <button type="submit" class="btn btn-sm <%= c.verified ? 'btn-warning' : 'btn-success' %>">
+                    <%= c.verified ? '✗ Unverify' : '✓ Verify' %>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

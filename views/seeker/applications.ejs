@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+<% const activePage = 'applications'; %>
+
+<div class="page-wrapper">
+  <%- include('../partials/seeker-sidebar') %>
+  <div class="main-content">
+    <%- include('../partials/flash', { messages }) %>
+
+    <div class="page-header">
+      <h1>My Applications</h1>
+      <p>Track all your job applications and their status</p>
+    </div>
+
+    <% if (applications && applications.length > 0) { %>
+
+    <!-- Status summary -->
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <% const counts = {}; applications.forEach(a => { counts[a.status] = (counts[a.status]||0)+1; }); %>
+      <div style="background:var(--bg2);border:1px solid var(--border);padding:12px 18px;border-radius:var(--radius-sm);">
+        <span style="font-size:20px;font-weight:800;color:var(--text);"><%= applications.length %></span>
+        <span style="font-size:13px;color:var(--text2);margin-left:6px;">Total</span>
+      </div>
+      <% if (counts.pending) { %>
+      <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);padding:12px 18px;border-radius:var(--radius-sm);">
+        <span style="font-size:20px;font-weight:800;color:#fbbf24;"><%= counts.pending %></span>
+        <span style="font-size:13px;color:var(--text2);margin-left:6px;">Pending</span>
+      </div>
+      <% } %>
+      <% if (counts.interview) { %>
+      <div style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.3);padding:12px 18px;border-radius:var(--radius-sm);">
+        <span style="font-size:20px;font-weight:800;color:#22d3ee;"><%= counts.interview %></span>
+        <span style="font-size:13px;color:var(--text2);margin-left:6px;">Interviews</span>
+      </div>
+      <% } %>
+      <% if (counts.accepted) { %>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);padding:12px 18px;border-radius:var(--radius-sm);">
+        <span style="font-size:20px;font-weight:800;color:#34d399;"><%= counts.accepted %></span>
+        <span style="font-size:13px;color:var(--text2);margin-left:6px;">Accepted</span>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Company</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% applications.forEach(app => { %>
+            <tr>
+              <td>
+                <div style="font-weight:600;color:var(--text);font-size:14px;"><%= app.job_title %></div>
+                <% if (app.location) { %><div style="font-size:12px;color:var(--text3);">📍 <%= app.location %></div><% } %>
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="company-logo" style="width:28px;height:28px;font-size:11px;"><%= app.company_name.charAt(0) %></div>
+                  <span style="font-size:13px;color:var(--text2);"><%= app.company_name %></span>
+                </div>
+              </td>
+              <td><span class="badge badge-gray"><%= app.type || 'N/A' %></span></td>
+              <td>
+                <% const sc = {pending:'badge-warning',accepted:'badge-success',rejected:'badge-danger',interview:'badge-info'}; %>
+                <span class="badge <%= sc[app.status] || 'badge-gray' %>">
+                  <% if (app.status === 'pending') { %>⏳<% } %>
+                  <% if (app.status === 'interview') { %>🎯<% } %>
+                  <% if (app.status === 'accepted') { %>✅<% } %>
+                  <% if (app.status === 'rejected') { %>❌<% } %>
+                  <%= app.status %>
+                </span>
+              </td>
+              <td style="font-size:12px;color:var(--text3);">
+                <%= new Date(app.created_at).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) %>
+              </td>
+              <td>
+                <% if (app.employer_notes) { %>
+                <span style="font-size:12px;color:var(--text2);max-width:200px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="<%= app.employer_notes %>">
+                  💬 <%= app.employer_notes %>
+                </span>
+                <% } else { %>
+                <span style="font-size:12px;color:var(--text3);">—</span>
+                <% } %>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% } else { %>
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No applications yet</div>
+        <div class="empty-sub">Start applying to jobs and track your progress here.</div>
+        <a href="/seeker/jobs" class="btn btn-primary">Browse Jobs →</a>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

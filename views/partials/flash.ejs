@@ -1,0 +1,11 @@
+<% const msgs = typeof messages !== 'undefined' ? messages : (typeof flash !== 'undefined' ? flash : {}); %>
+<% if (msgs && msgs.success && msgs.success.length > 0) { %>
+  <% msgs.success.forEach(msg => { %>
+  <div class="alert alert-success">✅ <%= msg %></div>
+  <% }); %>
+<% } %>
+<% if (msgs && msgs.error && msgs.error.length > 0) { %>
+  <% msgs.error.forEach(msg => { %>
+  <div class="alert alert-error">❌ <%= msg %></div>
+  <% }); %>
+<% } %>
